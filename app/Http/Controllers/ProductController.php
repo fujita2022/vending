@@ -8,6 +8,8 @@ use App\Models\Product;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use Exception;
+use App\Models\Sale;
+Use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -32,6 +34,37 @@ class ProductController extends Controller
 
     return view('products.index', compact('products', 'companies'));
 }
+   public function search(Request $request)
+   {
+    $query = Product::with('company');
+    if ($request->filled('keyword')){
+        $query->where('product_name', 'like', '%' . $request->keyword . '%');
+    }
+    if ($request->filled('company_id')){
+        $query->where('company_id', $request->company_id);
+    }
+    if ($request->filled('min_price')){
+        $query->where('price', '>=', $request->min_price);
+    }
+    if ($request->filled('max_price')){
+        $query->where('price', '<=', $request->max_price);
+    }
+    if ($request->filled('min_stock')){
+        $query->where('stock', '>=', $request->min_stock);
+    }
+    if ($request->filled('max_stock')){
+        $query->where('stock', '<=', $request->max_stock);
+    }
+
+    $sortColumn = $request->input('sort_column', 'id');
+    $sortOrder = $request->input('sort_order', 'desc');
+
+    $products = $query->orderBy($sortColumn, $sortOrder)->get();
+
+    return response()->json([
+        'products' => $products
+    ]);
+   }
 
     public function create()
     {
@@ -102,14 +135,17 @@ class ProductController extends Controller
     }
 }
 
-   public function destroy(Product $product)
-{
+    public function destroy(Product $product)
+   {
     try {
         $product->delete();
-        return redirect('/products')->with('success', '商品を削除しました。');
-    } catch (Exception $e) {
-        return redirect('/products')->with('error', '商品削除に失敗しました。');
+        return response()->json([
+            'success' => true
+        ]);
+        } catch (Exception $e) {
+        return response()->json([
+            'success' => false
+        ], 500);
+        }
     }
 }
-}
-
