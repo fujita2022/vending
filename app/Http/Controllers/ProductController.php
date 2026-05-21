@@ -27,7 +27,7 @@ class ProductController extends Controller
         $query->where('company_id', $request->company_id);
     }
 
-    $products = $query->orderBy('id', 'asc')->get();
+    $products = $query->orderBy('id', 'desc')->get();
 
     // メーカー一覧取得
     $companies = Company::all();
