@@ -19,7 +19,7 @@ class SalesController extends Controller
                 DB::rollBack();
                 return response()->json([
                     'message' => '在庫がありません'
-                ], 400);
+                ], 400, [], JSON_UNESCAPED_UNICODE);
             }
             Sale::create([
                 'product_id' => $product->id
@@ -28,13 +28,13 @@ class SalesController extends Controller
             DB::commit();
             return response()->json([
                 'message' => '購入成功'
-            ]);
+            ], 200, [], JSON_UNESCAPED_UNICODE);
         } catch (Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'message' => $e->getMessage()
-            ], 500);
+            ], 500, [], JSON_UNESCAPED_UNICODE);
         }
     }
 }
